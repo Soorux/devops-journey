@@ -1,15 +1,13 @@
 import requests
 import os
+import json
 
 
 tema = os.environ.get("NTFY_TOPIC")
 
 
-webs = [
-    "https://soorux.github.io",
-    "https://github.com",
-    "https://una-que-no-existe.com",
-]
+with open("webs.json") as fichero:
+    webs = json.load(fichero)
 
 
 def mandar_mensaje(mensaje):
@@ -18,14 +16,16 @@ def mandar_mensaje(mensaje):
 
 
 def revisar_webs():
-    for url in webs:
+    for web in webs:
+        url = web["url"]
+        nombre = web["nombre"]
         try:
             respuesta = requests.get(url, timeout=5)
-            print(f"web {url} responde con codigo {respuesta.status_code}")
+            print(f"web {nombre} ({url}) responde con codigo {respuesta.status_code}")
             if respuesta.status_code != 200:
-                mandar_mensaje(f"web {url} responde con {respuesta.status_code}")
+                mandar_mensaje(f"web {nombre} ({url}) responde con {respuesta.status_code}")
         except requests.RequestException as e:
-            mandar_mensaje(f"web {url} no responde: {e}")
+            mandar_mensaje(f"web {nombre} ({url}) no responde: {e}")
 
 
 revisar_webs()
